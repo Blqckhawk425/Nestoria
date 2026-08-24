@@ -27,6 +27,7 @@ import {
   ArrowLeft,
   X,
   Shield,
+  Wrench,
 } from 'lucide-react';
 import { BRAND, PRODUCTS } from '@/lib/constants';
 import { useAuth } from '@/context/AuthContext';
@@ -47,12 +48,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   const isSchool = pathname?.startsWith('/school');
   const isGreenHub = pathname?.startsWith('/greenhub');
 
-  // Navigation configurations — Nestora Property Operations (Phase 3)
+  // Navigation configurations — Nestora Property Operations (Phase 3+4)
   const coreLinks = [
     { label: 'Platform Overview', href: '/dashboard', icon: LayoutDashboard },
     { label: 'Properties', href: '/properties', icon: Building2 },
     { label: 'People', href: '/people', icon: Users },
     { label: 'Leases', href: '/leases', icon: FileText },
+    { label: 'Maintenance', href: '/maintenance', icon: Wrench },
     { label: 'Organizations & RBAC', href: '/organizations', icon: Building },
     { label: 'Platform Billing', href: '/billing', icon: CreditCard },
     { label: 'System Notifications', href: '/notifications', icon: Bell },

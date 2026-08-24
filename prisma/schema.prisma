@@ -58,6 +58,45 @@ enum AuditAction {
   LEASE_CREATED
   LEASE_UPDATED
   LEASE_TERMINATED
+  MAINTENANCE_CREATED
+  MAINTENANCE_STATUS_CHANGED
+  MAINTENANCE_ASSIGNED
+  MAINTENANCE_EVIDENCE_ADDED
+}
+
+enum MaintenanceStatus {
+  REPORTED
+  TRIAGED
+  ASSIGNED
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  TENANT_CONFIRMED
+  CLOSED
+}
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MaintenanceCategory {
+  PLUMBING
+  ELECTRICAL
+  HVAC
+  GENERAL
+  SECURITY
+  CLEANING
+  OTHER
+}
+
+enum EvidenceType {
+  PHOTO
+  VIDEO
+  VOICE
+  DOCUMENT
 }
 
 enum PropertyType {
@@ -99,19 +138,23 @@ enum LeaseStatus {
 }
 
 model User {
-  id                String               @id @default(cuid())
-  email             String               @unique
-  passwordHash      String
-  firstName         String
-  lastName          String
-  emailVerifiedAt   DateTime?
-  createdAt         DateTime             @default(now())
-  updatedAt         DateTime             @updatedAt
-  sessions          Session[]
-  memberships       OrganizationMember[]
-  sentInvitations   Invitation[]         @relation("InvitationSender")
-  auditEvents       AuditLog[]           @relation("AuditActor")
-  createdProperties Property[]
+  id                  String                     @id @default(cuid())
+  email               String                     @unique
+  passwordHash        String
+  firstName           String
+  lastName            String
+  emailVerifiedAt     DateTime?
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+  sessions            Session[]
+  memberships         OrganizationMember[]
+  sentInvitations     Invitation[]               @relation("InvitationSender")
+  auditEvents         AuditLog[]                 @relation("AuditActor")
+  createdProperties   Property[]
+  reportedMaintenance MaintenanceRequest[]
+  uploadedEvidence    MaintenanceEvidence[]
+  statusChanges       MaintenanceStatusHistory[]
+  notifications       Notification[]
 }
 
 model Session {
@@ -126,21 +169,25 @@ model Session {
 }
 
 model Organization {
-  id              String               @id @default(cuid())
-  name            String
-  slug            String               @unique
-  defaultCurrency String               @default("NGN")
-  isActive        Boolean              @default(true)
-  createdAt       DateTime             @default(now())
-  updatedAt       DateTime             @updatedAt
-  members         OrganizationMember[]
-  invitations     Invitation[]
-  auditEvents     AuditLog[]
-  properties      Property[]
-  buildings       Building[]
-  units           Unit[]
-  persons         Person[]
-  leases          Lease[]
+  id                   String                     @id @default(cuid())
+  name                 String
+  slug                 String                     @unique
+  defaultCurrency      String                     @default("NGN")
+  isActive             Boolean                    @default(true)
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+  members              OrganizationMember[]
+  invitations          Invitation[]
+  auditEvents          AuditLog[]
+  properties           Property[]
+  buildings            Building[]
+  units                Unit[]
+  persons              Person[]
+  leases               Lease[]
+  maintenanceRequests  MaintenanceRequest[]
+  maintenanceEvidences MaintenanceEvidence[]
+  maintenanceHistories MaintenanceStatusHistory[]
+  notifications        Notification[]
 }
 
 model OrganizationMember {
@@ -193,24 +240,25 @@ model AuditLog {
 }
 
 model Property {
-  id             String         @id @default(cuid())
-  organizationId String
-  name           String
-  type           PropertyType   @default(RESIDENTIAL)
-  status         PropertyStatus @default(ACTIVE)
-  address        String
-  city           String         @default("Lagos")
-  state          String?
-  country        String         @default("Nigeria")
-  description    String?
-  createdById    String?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  buildings      Building[]
-  units          Unit[]
-  leases         Lease[]
-  createdBy      User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  id                  String               @id @default(cuid())
+  organizationId      String
+  name                String
+  type                PropertyType         @default(RESIDENTIAL)
+  status              PropertyStatus       @default(ACTIVE)
+  address             String
+  city                String               @default("Lagos")
+  state               String?
+  country             String               @default("Nigeria")
+  description         String?
+  createdById         String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  buildings           Building[]
+  units               Unit[]
+  leases              Lease[]
+  maintenanceRequests MaintenanceRequest[]
+  createdBy           User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([organizationId, status])
   @@index([organizationId, createdAt])
@@ -234,25 +282,26 @@ model Building {
 }
 
 model Unit {
-  id             String       @id @default(cuid())
-  organizationId String
-  propertyId     String
-  buildingId     String?
-  unitNumber     String
-  floor          Int?
-  bedrooms       Int          @default(1)
-  bathrooms      Int          @default(1)
-  areaSqFt       Int?
-  rentAmount     Int          @default(0)
-  currency       String       @default("NGN")
-  status         UnitStatus   @default(VACANT)
-  description    String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  property       Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
-  building       Building?    @relation(fields: [buildingId], references: [id], onDelete: SetNull)
-  leases         Lease[]
+  id                  String               @id @default(cuid())
+  organizationId      String
+  propertyId          String
+  buildingId          String?
+  unitNumber          String
+  floor               Int?
+  bedrooms            Int                  @default(1)
+  bathrooms           Int                  @default(1)
+  areaSqFt            Int?
+  rentAmount          Int                  @default(0)
+  currency            String               @default("NGN")
+  status              UnitStatus           @default(VACANT)
+  description         String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property            Property             @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  building            Building?            @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  leases              Lease[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@unique([propertyId, unitNumber])
   @@index([organizationId, propertyId])
@@ -261,22 +310,24 @@ model Unit {
 }
 
 model Person {
-  id               String       @id @default(cuid())
-  organizationId   String
-  type             PersonType
-  firstName        String
-  lastName         String
-  email            String?
-  phone            String?
-  address          String?
-  notes            String?
-  isActive         Boolean      @default(true)
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
-  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  leasesAsTenant   Lease[]      @relation("LeaseTenant")
-  leasesAsLandlord Lease[]      @relation("LeaseLandlord")
-  leasesAsAgent    Lease[]      @relation("LeaseAgent")
+  id                  String               @id @default(cuid())
+  organizationId      String
+  type                PersonType
+  firstName           String
+  lastName            String
+  email               String?
+  phone               String?
+  address             String?
+  notes               String?
+  isActive            Boolean              @default(true)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leasesAsTenant      Lease[]              @relation("LeaseTenant")
+  leasesAsLandlord    Lease[]              @relation("LeaseLandlord")
+  leasesAsAgent       Lease[]              @relation("LeaseAgent")
+  tenantMaintenance   MaintenanceRequest[] @relation("MaintenanceTenant")
+  assignedMaintenance MaintenanceRequest[] @relation("MaintenanceAssigned")
 
   @@index([organizationId, type])
   @@index([organizationId, createdAt])
@@ -311,4 +362,91 @@ model Lease {
   @@index([organizationId, propertyId])
   @@index([tenantId])
   @@index([unitId])
+}
+
+model MaintenanceRequest {
+  id             String                     @id @default(cuid())
+  organizationId String
+  propertyId     String
+  unitId         String?
+  tenantId       String?
+  reportedById   String?
+  title          String
+  description    String
+  category       MaintenanceCategory        @default(GENERAL)
+  priority       MaintenancePriority        @default(MEDIUM)
+  status         MaintenanceStatus          @default(REPORTED)
+  assignedToId   String?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property       Property                   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  unit           Unit?                      @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  tenant         Person?                    @relation("MaintenanceTenant", fields: [tenantId], references: [id], onDelete: SetNull)
+  reportedBy     User?                      @relation(fields: [reportedById], references: [id], onDelete: SetNull)
+  assignedTo     Person?                    @relation("MaintenanceAssigned", fields: [assignedToId], references: [id], onDelete: SetNull)
+  evidences      MaintenanceEvidence[]
+  history        MaintenanceStatusHistory[]
+  notifications  Notification[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, propertyId])
+  @@index([organizationId, createdAt])
+  @@index([assignedToId])
+  @@index([tenantId])
+}
+
+model MaintenanceEvidence {
+  id             String             @id @default(cuid())
+  organizationId String
+  maintenanceId  String
+  type           EvidenceType
+  fileName       String
+  mimeType       String
+  sizeBytes      Int
+  storageKey     String
+  uploadedById   String?
+  createdAt      DateTime           @default(now())
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  maintenance    MaintenanceRequest @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
+  uploadedBy     User?              @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, maintenanceId])
+  @@index([maintenanceId])
+}
+
+model MaintenanceStatusHistory {
+  id             String             @id @default(cuid())
+  organizationId String
+  maintenanceId  String
+  fromStatus     MaintenanceStatus?
+  toStatus       MaintenanceStatus
+  changedById    String?
+  notes          String?
+  createdAt      DateTime           @default(now())
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  maintenance    MaintenanceRequest @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
+  changedBy      User?              @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([maintenanceId, createdAt])
+}
+
+model Notification {
+  id             String              @id @default(cuid())
+  organizationId String
+  userId         String?
+  title          String
+  body           String
+  type           String              @default("info")
+  isRead         Boolean             @default(false)
+  relatedId      String?
+  relatedType    String?
+  maintenanceId  String?
+  createdAt      DateTime            @default(now())
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  maintenance    MaintenanceRequest? @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId, isRead])
+  @@index([maintenanceId])
 }
