@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
@@ -43,30 +43,84 @@ enum AuditAction {
   MEMBER_REMOVED
   SESSION_REVOKED
   PERMISSION_DENIED
+  PROPERTY_CREATED
+  PROPERTY_UPDATED
+  PROPERTY_DELETED
+  BUILDING_CREATED
+  BUILDING_UPDATED
+  BUILDING_DELETED
+  UNIT_CREATED
+  UNIT_UPDATED
+  UNIT_DELETED
+  PERSON_CREATED
+  PERSON_UPDATED
+  PERSON_DELETED
+  LEASE_CREATED
+  LEASE_UPDATED
+  LEASE_TERMINATED
+}
+
+enum PropertyType {
+  RESIDENTIAL
+  COMMERCIAL
+  MIXED_USE
+  INDUSTRIAL
+  LAND
+}
+
+enum PropertyStatus {
+  ACTIVE
+  INACTIVE
+  UNDER_MAINTENANCE
+  SOLD
+}
+
+enum UnitStatus {
+  VACANT
+  OCCUPIED
+  RESERVED
+  UNDER_MAINTENANCE
+  INACTIVE
+}
+
+enum PersonType {
+  LANDLORD
+  TENANT
+  AGENT
+  SERVICE_PROVIDER
+}
+
+enum LeaseStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  TERMINATED
+  PENDING
 }
 
 model User {
-  id                 String               @id @default(cuid())
-  email              String               @unique
-  passwordHash       String
-  firstName          String
-  lastName           String
-  emailVerifiedAt    DateTime?
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
-  sessions           Session[]
-  memberships        OrganizationMember[]
-  sentInvitations    Invitation[]         @relation("InvitationSender")
-  auditEvents        AuditLog[]           @relation("AuditActor")
+  id                String               @id @default(cuid())
+  email             String               @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  emailVerifiedAt   DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  sessions          Session[]
+  memberships       OrganizationMember[]
+  sentInvitations   Invitation[]         @relation("InvitationSender")
+  auditEvents       AuditLog[]           @relation("AuditActor")
+  createdProperties Property[]
 }
 
 model Session {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
   expiresAt DateTime
   revokedAt DateTime?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, expiresAt])
 }
@@ -82,6 +136,11 @@ model Organization {
   members         OrganizationMember[]
   invitations     Invitation[]
   auditEvents     AuditLog[]
+  properties      Property[]
+  buildings       Building[]
+  units           Unit[]
+  persons         Person[]
+  leases          Lease[]
 }
 
 model OrganizationMember {
@@ -131,4 +190,125 @@ model AuditLog {
 
   @@index([organizationId, createdAt])
   @@index([actorId, createdAt])
+}
+
+model Property {
+  id             String         @id @default(cuid())
+  organizationId String
+  name           String
+  type           PropertyType   @default(RESIDENTIAL)
+  status         PropertyStatus @default(ACTIVE)
+  address        String
+  city           String         @default("Lagos")
+  state          String?
+  country        String         @default("Nigeria")
+  description    String?
+  createdById    String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  buildings      Building[]
+  units          Unit[]
+  leases         Lease[]
+  createdBy      User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+model Building {
+  id             String       @id @default(cuid())
+  organizationId String
+  propertyId     String
+  name           String
+  floors         Int          @default(1)
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property       Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  units          Unit[]
+
+  @@index([organizationId, propertyId])
+  @@index([propertyId])
+}
+
+model Unit {
+  id             String       @id @default(cuid())
+  organizationId String
+  propertyId     String
+  buildingId     String?
+  unitNumber     String
+  floor          Int?
+  bedrooms       Int          @default(1)
+  bathrooms      Int          @default(1)
+  areaSqFt       Int?
+  rentAmount     Int          @default(0)
+  currency       String       @default("NGN")
+  status         UnitStatus   @default(VACANT)
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property       Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  building       Building?    @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  leases         Lease[]
+
+  @@unique([propertyId, unitNumber])
+  @@index([organizationId, propertyId])
+  @@index([organizationId, status])
+  @@index([buildingId])
+}
+
+model Person {
+  id               String       @id @default(cuid())
+  organizationId   String
+  type             PersonType
+  firstName        String
+  lastName         String
+  email            String?
+  phone            String?
+  address          String?
+  notes            String?
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leasesAsTenant   Lease[]      @relation("LeaseTenant")
+  leasesAsLandlord Lease[]      @relation("LeaseLandlord")
+  leasesAsAgent    Lease[]      @relation("LeaseAgent")
+
+  @@index([organizationId, type])
+  @@index([organizationId, createdAt])
+  @@index([email])
+}
+
+model Lease {
+  id             String       @id @default(cuid())
+  organizationId String
+  propertyId     String
+  unitId         String?
+  tenantId       String
+  landlordId     String?
+  agentId        String?
+  startDate      DateTime
+  endDate        DateTime
+  rentAmount     Int
+  currency       String       @default("NGN")
+  depositAmount  Int          @default(0)
+  status         LeaseStatus  @default(DRAFT)
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property       Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  unit           Unit?        @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  tenant         Person       @relation("LeaseTenant", fields: [tenantId], references: [id], onDelete: Restrict)
+  landlord       Person?      @relation("LeaseLandlord", fields: [landlordId], references: [id], onDelete: SetNull)
+  agent          Person?      @relation("LeaseAgent", fields: [agentId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([organizationId, propertyId])
+  @@index([tenantId])
+  @@index([unitId])
 }

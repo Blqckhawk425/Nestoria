@@ -47,9 +47,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onCloseM
   const isSchool = pathname?.startsWith('/school');
   const isGreenHub = pathname?.startsWith('/greenhub');
 
-  // Navigation configurations
+  // Navigation configurations — Nestora Property Operations (Phase 3)
   const coreLinks = [
     { label: 'Platform Overview', href: '/dashboard', icon: LayoutDashboard },
+    { label: 'Properties', href: '/properties', icon: Building2 },
+    { label: 'People', href: '/people', icon: Users },
+    { label: 'Leases', href: '/leases', icon: FileText },
     { label: 'Organizations & RBAC', href: '/organizations', icon: Building },
     { label: 'Platform Billing', href: '/billing', icon: CreditCard },
     { label: 'System Notifications', href: '/notifications', icon: Bell },
