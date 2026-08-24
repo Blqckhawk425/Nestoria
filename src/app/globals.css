@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-inter: Inter, ui-sans-serif, system-ui, sans-serif;
+    --font-poppins: Poppins, Inter, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-brand-charcoal-50 text-brand-charcoal-900 selection:bg-brand-blue-500 selection:text-white;
+  }
+
+  .dark body {
+    @apply bg-brand-charcoal-950 text-brand-charcoal-50;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-brand-charcoal-300 dark:bg-brand-charcoal-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-brand-charcoal-400 dark:bg-brand-charcoal-600;
+}
+
+/* Glassmorphism & UI Accents */
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark .glass {
+  background: rgba(17, 24, 39, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
