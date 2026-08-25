@@ -72,6 +72,9 @@ enum AuditAction {
   MESSAGE_SENT
   NOTIFICATION_SENT
   WHATSAPP_DISPATCHED
+  NOVA_QUERY
+  NOVA_TOOL_INVOKED
+  NOVA_MUTATION_CONFIRMED
 }
 
 enum InvoiceStatus {
@@ -191,6 +194,9 @@ model User {
   conversationParticipants ConversationParticipant[]
   sentMessages        Message[]
   notificationPreferences NotificationPreference[]
+  aiConversations     AIConversation[]
+  aiUsageRecords      AIUsageRecord[]
+  pendingMutations    PendingMutation[]
 }
 
 model Session {
@@ -232,6 +238,10 @@ model Organization {
   messages             Message[]
   notificationPreferences NotificationPreference[]
   whatsappChannel      WhatsAppChannel?
+  aiConversations      AIConversation[]
+  aiToolInvocations    AIToolInvocation[]
+  aiUsageRecords       AIUsageRecord[]
+  pendingMutations     PendingMutation[]
 }
 
 model OrganizationMember {
@@ -507,6 +517,81 @@ model Notification {
   @@index([organizationId, userId, isRead])
   @@index([maintenanceId])
   @@index([conversationId])
+}
+
+model AIConversation {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  title          String? 
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages       AIMessage[]
+  toolInvocations AIToolInvocation[]
+  usageRecords   AIUsageRecord[]
+
+  @@index([organizationId, userId])
+  @@index([userId, createdAt])
+}
+
+model AIMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  createdAt      DateTime @default(now())
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model AIToolInvocation {
+  id             String   @id @default(cuid())
+  conversationId String
+  organizationId String
+  toolName       String
+  input          Json?
+  output         Json?
+  authorized     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, toolName])
+}
+
+model AIUsageRecord {
+  id             String   @id @default(cuid())
+  conversationId String
+  organizationId String
+  userId         String
+  provider       String   @default("MOCK")
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
+  createdAt      DateTime @default(now())
+  conversation   AIConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model PendingMutation {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  action         String
+  payload        Json
+  status         String   @default("PENDING")
+  createdAt      DateTime @default(now())
+  confirmedAt    DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
 }
 
 model Conversation {
