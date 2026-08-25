@@ -29,9 +29,11 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
+import { HERO_VARIANTS, type HeroVariant } from '@/lib/cloudinary';
 
 export default function MarketingPage() {
   const [activeTab, setActiveTab] = useState<'clienthub' | 'real-estate' | 'school' | 'greenhub'>('clienthub');
+  const [heroVariant, setHeroVariant] = useState<HeroVariant>('A');
 
   const tabDetails = {
     clienthub: {
@@ -133,11 +135,35 @@ export default function MarketingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative pt-20 pb-28 px-6 lg:px-12 max-w-7xl mx-auto flex flex-col items-center text-center overflow-hidden">
-        {/* Glow Accent Circles */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-brand-blue-600/20 blur-[130px] pointer-events-none -z-10 rounded-full" />
-        <div className="absolute top-40 right-1/4 w-[400px] h-[300px] bg-brand-emerald-500/15 blur-[120px] pointer-events-none -z-10 rounded-full" />
+      {/* Hero Section — A-D with linear gradients (Cloudinary wiring: HERO_VARIANTS) */}
+      {(() => {
+        const hero = HERO_VARIANTS[heroVariant];
+        return (
+          <section className="relative pt-20 pb-28 px-6 lg:px-12 max-w-7xl mx-auto flex flex-col items-center text-center overflow-hidden">
+            {/* Background image (A/B/C) + linear gradient overlay (all) */}
+            {hero.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={hero.image} alt="" className="absolute inset-0 w-full h-full object-cover -z-20" />
+            ) : null}
+            <div className={`absolute inset-0 ${hero.direction} ${hero.gradient} -z-10`} />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.18),transparent_65%)] -z-10 pointer-events-none" />
+            {/* Glass variant picker (pilot can choose A-D without code change) */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+              {(Object.keys(HERO_VARIANTS) as HeroVariant[]).map((k) => (
+                <button
+                  key={k}
+                  onClick={() => setHeroVariant(k)}
+                  className={cn(
+                    'px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border transition-all',
+                    heroVariant === k
+                      ? 'bg-white text-brand-charcoal-900 border-white shadow'
+                      : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
+                  )}
+                >
+                  {HERO_VARIANTS[k].label}
+                </button>
+              ))}
+            </div>
 
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-blue-500/30 bg-brand-blue-950/40 text-brand-blue-400 text-xs font-semibold mb-6 animate-pulse-subtle">
           <Sparkles className="w-4 h-4" />
@@ -200,6 +226,8 @@ export default function MarketingPage() {
           </div>
         </div>
       </section>
+        );
+      })()}
 
       {/* Interactive 4 Products Explorer */}
       <section id="products" className="py-20 px-6 lg:px-12 max-w-7xl mx-auto">
