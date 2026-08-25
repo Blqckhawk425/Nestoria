@@ -62,6 +62,32 @@ enum AuditAction {
   MAINTENANCE_STATUS_CHANGED
   MAINTENANCE_ASSIGNED
   MAINTENANCE_EVIDENCE_ADDED
+  INVOICE_CREATED
+  INVOICE_UPDATED
+  INVOICE_PAID
+  PAYMENT_INITIATED
+  PAYMENT_VERIFIED
+  PAYMENT_FAILED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  VOID
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum PaymentProvider {
+  PAYSTACK
+  FLUTTERWAVE
+  MOCK
 }
 
 enum MaintenanceStatus {
@@ -155,6 +181,8 @@ model User {
   uploadedEvidence    MaintenanceEvidence[]
   statusChanges       MaintenanceStatusHistory[]
   notifications       Notification[]
+  createdInvoices     Invoice[]
+  createdPayments     Payment[]
 }
 
 model Session {
@@ -188,6 +216,9 @@ model Organization {
   maintenanceEvidences MaintenanceEvidence[]
   maintenanceHistories MaintenanceStatusHistory[]
   notifications        Notification[]
+  invoices             Invoice[]
+  payments             Payment[]
+  receipts             Receipt[]
 }
 
 model OrganizationMember {
@@ -258,6 +289,7 @@ model Property {
   units               Unit[]
   leases              Lease[]
   maintenanceRequests MaintenanceRequest[]
+  invoices            Invoice[]
   createdBy           User?                @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([organizationId, status])
@@ -302,6 +334,7 @@ model Unit {
   building            Building?            @relation(fields: [buildingId], references: [id], onDelete: SetNull)
   leases              Lease[]
   maintenanceRequests MaintenanceRequest[]
+  invoices            Invoice[]
 
   @@unique([propertyId, unitNumber])
   @@index([organizationId, propertyId])
@@ -328,6 +361,9 @@ model Person {
   leasesAsAgent       Lease[]              @relation("LeaseAgent")
   tenantMaintenance   MaintenanceRequest[] @relation("MaintenanceTenant")
   assignedMaintenance MaintenanceRequest[] @relation("MaintenanceAssigned")
+  invoicesAsTenant    Invoice[]            @relation("InvoiceTenant")
+  invoicesAsLandlord  Invoice[]            @relation("InvoiceLandlord")
+  payments            Payment[]
 
   @@index([organizationId, type])
   @@index([organizationId, createdAt])
@@ -357,6 +393,7 @@ model Lease {
   tenant         Person       @relation("LeaseTenant", fields: [tenantId], references: [id], onDelete: Restrict)
   landlord       Person?      @relation("LeaseLandlord", fields: [landlordId], references: [id], onDelete: SetNull)
   agent          Person?      @relation("LeaseAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  invoices       Invoice[]
 
   @@index([organizationId, status])
   @@index([organizationId, propertyId])
@@ -449,4 +486,100 @@ model Notification {
 
   @@index([organizationId, userId, isRead])
   @@index([maintenanceId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  organizationId String
+  invoiceNumber  String
+  leaseId        String?
+  propertyId     String?
+  unitId         String?
+  tenantId       String
+  landlordId     String?
+  status         InvoiceStatus @default(DRAFT)
+  issueDate      DateTime      @default(now())
+  dueDate        DateTime
+  currency       String        @default("NGN")
+  subtotal       Int           @default(0)
+  taxAmount      Int           @default(0)
+  totalAmount    Int
+  amountPaid     Int           @default(0)
+  balance        Int
+  notes          String?
+  createdById    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lease          Lease?        @relation(fields: [leaseId], references: [id], onDelete: SetNull)
+  property       Property?     @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  unit           Unit?         @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  tenant         Person        @relation("InvoiceTenant", fields: [tenantId], references: [id], onDelete: Restrict)
+  landlord       Person?       @relation("InvoiceLandlord", fields: [landlordId], references: [id], onDelete: SetNull)
+  createdBy      User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  lines          InvoiceLine[]
+  payments       Payment[]
+  receipts       Receipt[]
+
+  @@unique([organizationId, invoiceNumber])
+  @@index([organizationId, status])
+  @@index([organizationId, tenantId])
+  @@index([leaseId])
+  @@index([dueDate])
+}
+
+model InvoiceLine {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  description String
+  quantity    Int     @default(1)
+  unitPrice   Int
+  amount      Int
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id              String          @id @default(cuid())
+  organizationId  String
+  invoiceId       String
+  tenantId        String
+  amount          Int
+  currency        String          @default("NGN")
+  provider        PaymentProvider @default(MOCK)
+  providerRef     String?
+  idempotencyKey  String
+  status          PaymentStatus   @default(PENDING)
+  verifiedAt      DateTime?
+  createdById     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoice         Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  tenant          Person          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  createdBy       User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  receipt         Receipt?
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status])
+  @@index([invoiceId])
+  @@index([providerRef])
+}
+
+model Receipt {
+  id             String   @id @default(cuid())
+  organizationId String
+  invoiceId      String   @unique
+  paymentId      String   @unique
+  receiptNumber  String
+  amount         Int
+  currency       String   @default("NGN")
+  issuedAt       DateTime @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  payment        Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, receiptNumber])
+  @@index([invoiceId])
 }
