@@ -1,4 +1,4 @@
-﻿-- AlterEnum: Add Nestora property-operations roles to OrganizationRole
+-- AlterEnum: Add Nestora property-operations roles to OrganizationRole
 ALTER TYPE "OrganizationRole" ADD VALUE IF NOT EXISTS 'PLATFORM_ADMIN';
 ALTER TYPE "OrganizationRole" ADD VALUE IF NOT EXISTS 'COMPANY_EXECUTIVE';
 ALTER TYPE "OrganizationRole" ADD VALUE IF NOT EXISTS 'PROPERTY_MANAGER';

@@ -1,4 +1,4 @@
-﻿-- AlterEnum: Add extended AuditActions (Postgres 12+ allows multiple ADD VALUE)
+-- AlterEnum: Add extended AuditActions (Postgres 12+ allows multiple ADD VALUE)
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'PROPERTY_CREATED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'PROPERTY_UPDATED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'PROPERTY_DELETED';

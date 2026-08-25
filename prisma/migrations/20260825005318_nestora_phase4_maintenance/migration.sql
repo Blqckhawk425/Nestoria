@@ -1,4 +1,4 @@
-﻿-- AlterEnum: Add maintenance AuditActions
+-- AlterEnum: Add maintenance AuditActions
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MAINTENANCE_CREATED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MAINTENANCE_STATUS_CHANGED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MAINTENANCE_ASSIGNED';

@@ -1,4 +1,4 @@
-﻿-- AlterEnum: Add finance AuditActions
+-- AlterEnum: Add finance AuditActions
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'INVOICE_CREATED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'INVOICE_UPDATED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'INVOICE_PAID';

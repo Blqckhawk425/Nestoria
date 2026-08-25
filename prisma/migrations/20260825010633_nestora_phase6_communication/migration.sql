@@ -1,4 +1,4 @@
-﻿-- AlterEnum: Add communication AuditActions
+-- AlterEnum: Add communication AuditActions
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'CONVERSATION_CREATED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'MESSAGE_SENT';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'NOTIFICATION_SENT';

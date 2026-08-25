@@ -1,4 +1,4 @@
-﻿-- AlterEnum: Add Nova AuditActions
+-- AlterEnum: Add Nova AuditActions
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'NOVA_QUERY';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'NOVA_TOOL_INVOKED';
 ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS 'NOVA_MUTATION_CONFIRMED';
