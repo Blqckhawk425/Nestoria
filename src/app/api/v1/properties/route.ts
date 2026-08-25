@@ -1,3 +1,5 @@
+﻿export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { handleRoute } from '@/server/http/route';
@@ -53,3 +55,4 @@ export async function POST(request: NextRequest) {
     return success({ property }, 201, correlationId);
   });
 }
+

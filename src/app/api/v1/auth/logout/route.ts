@@ -1,3 +1,5 @@
+﻿export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 import { NextRequest } from 'next/server';
 
 import { success } from '@/server/http/api-response';
@@ -10,3 +12,4 @@ export async function POST(request: NextRequest) {
     return success({ loggedOut: true }, 200, correlationId);
   });
 }
+

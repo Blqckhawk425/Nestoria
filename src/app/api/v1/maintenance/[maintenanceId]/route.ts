@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 import { NextRequest } from 'next/server';
 import { handleRoute } from '@/server/http/route';
 import { success } from '@/server/http/api-response';

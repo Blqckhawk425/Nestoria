@@ -1,3 +1,5 @@
+﻿export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 
@@ -21,3 +23,4 @@ export async function POST(request: NextRequest) {
     return success({ user }, 200, correlationId);
   });
 }
+

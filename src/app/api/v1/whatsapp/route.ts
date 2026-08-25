@@ -1,3 +1,5 @@
+﻿export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { handleRoute } from '@/server/http/route';
@@ -8,7 +10,7 @@ import { resolveTenantContext } from '@/server/http/tenant';
 import { prisma } from '@/server/db/prisma';
 
 /**
- * Phase 6 — WhatsApp Channel Architecture
+ * Phase 6 â€” WhatsApp Channel Architecture
  * System of record is Nestora. WhatsApp is dispatch channel.
  * This endpoint manages channel config + placeholder webhook verification.
  * Real WhatsApp Business API integration requires PHONE_NUMBER_ID + ACCESS_TOKEN (server-only).
@@ -42,3 +44,4 @@ export async function POST(request: NextRequest) {
     return success({ channel }, 200, correlationId);
   });
 }
+

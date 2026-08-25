@@ -1,3 +1,5 @@
+﻿export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 import { NextRequest } from 'next/server';
 
 import { publicUserSelect } from '@/server/auth/auth.service';
@@ -15,3 +17,4 @@ export async function GET(request: NextRequest) {
     return success({ user }, 200, correlationId);
   });
 }
+

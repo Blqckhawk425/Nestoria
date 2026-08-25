@@ -1,3 +1,5 @@
+﻿export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { handleRoute } from '@/server/http/route';
@@ -29,7 +31,8 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) throw new AppError('VALIDATION_ERROR', 400, 'Invalid pending mutation.', parsed.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message })));
     const { userId, organizationId } = await resolveTenantFromBody(request, parsed.data.organizationId);
     const pending = await createPendingMutation({ organizationId, userId, action: parsed.data.action, payload: parsed.data.payload });
-    // Preview required — do NOT execute yet
+    // Preview required â€” do NOT execute yet
     return success({ pendingId: pending.id, status: pending.status, preview: pending.payload }, 201, correlationId);
   });
 }
+
