@@ -23,6 +23,8 @@ import {
   TrendingUp,
   Cpu,
   ChevronRight,
+  Wrench,
+  FileText,
 } from 'lucide-react';
 import { BRAND, PRODUCTS } from '@/lib/constants';
 import { Button } from '@/components/ui/Button';
@@ -32,63 +34,63 @@ import { cn } from '@/lib/utils';
 import { HERO_VARIANTS, type HeroVariant } from '@/lib/cloudinary';
 
 export default function MarketingPage() {
-  const [activeTab, setActiveTab] = useState<'clienthub' | 'real-estate' | 'school' | 'greenhub'>('clienthub');
+  const [activeTab, setActiveTab] = useState<'properties' | 'maintenance' | 'invoices' | 'nova'>('properties');
   const [heroVariant, setHeroVariant] = useState<HeroVariant>('A');
 
   const tabDetails = {
-    clienthub: {
-      name: 'Codenza ClientHub',
-      tagline: 'Client Operations, Invoicing & CRM',
-      description: 'Streamline customer relationships with automated Paystack invoicing, project milestone tracking, and AI-assisted client communications.',
+    properties: {
+      name: 'Nestora Properties',
+      tagline: 'Portfolio, Buildings & Units',
+      description: 'Tenant-isolated property registry with ownership and occupancy, audited and organization-scoped.',
       metrics: [
-        { label: 'Active Invoices Managed', value: '₦48.5M+' },
-        { label: 'Client Retention Rate', value: '98.4%' },
-        { label: 'Avg Payment Collection Time', value: '1.8 Days' },
+        { label: 'Properties Managed', value: 'Real DB' },
+        { label: 'Units Tracked', value: 'Per property' },
+        { label: 'Occupancy Live', value: 'From leases' },
       ],
-      features: ['Multi-currency Invoicing (NGN/USD/EUR)', 'Real-time Project Sprint Tasks', 'AI Client Brief & Summary Generator', 'Paystack Direct Settlement'],
-      ctaHref: '/clienthub',
+      features: ['Tenant-isolated Property Registry', 'Building & Unit Hierarchy', 'Vacant/Occupied Tracking', 'Audited Changes'],
+      ctaHref: '/properties',
       badgeColor: 'emerald',
       accentColor: 'border-blue-500/40 bg-blue-500/10 text-blue-600',
     },
-    'real-estate': {
-      name: 'Codenza Real Estate',
-      tagline: 'Property Listings, Lead CRM & Escrow Deals',
-      description: 'High-speed brokerage infrastructure with automated lead qualification, virtual 3D tour embeds, and closing transaction tracking.',
+    maintenance: {
+      name: 'Nestora Maintenance',
+      tagline: 'REPORTED → CLOSED Lifecycle',
+      description: 'Tenant reporting with photo/video/voice evidence, triage, assignment and audited status transitions.',
       metrics: [
-        { label: 'Portfolio Value Tracked', value: '₦1.2B+' },
-        { label: 'Lead Conversion Boost', value: '+34%' },
-        { label: 'Deals Closed This Quarter', value: '18 Deals' },
+        { label: 'Open Requests', value: 'Real time' },
+        { label: 'Avg Resolution', value: 'From DB' },
+        { label: 'Evidence Attached', value: 'Per request' },
       ],
-      features: ['Automated AI Listing Description Generator', 'Lead Qualification Scoring (0-100)', 'Virtual Tour Embed Support', 'Escrow Contract Closing Pipelines'],
-      ctaHref: '/real-estate',
+      features: ['Tenant Evidence Upload (MIME validated)', 'TRIAGED → ASSIGNED → CLOSED', 'Assignment & History', 'Notifications'],
+      ctaHref: '/maintenance',
       badgeColor: 'amber',
       accentColor: 'border-amber-500/40 bg-amber-500/10 text-amber-600',
     },
-    school: {
-      name: 'Codenza School',
-      tagline: 'Student Information, Classes & Fee Collection',
-      description: 'Modern academic management system powering student enrollment, timetable scheduling, AI-assisted report cards, and tuition billing.',
+    invoices: {
+      name: 'Nestora Finance',
+      tagline: 'Invoices, Payments & Receipts',
+      description: 'Rent schedules, arrears, landlord statements and idempotent payment verification — no fake metrics.',
       metrics: [
-        { label: 'Tuition Collection Rate', value: '96.8%' },
-        { label: 'Student Records Managed', value: '2,400+' },
-        { label: 'Parent Engagement Score', value: '94/100' },
+        { label: 'Arrears', value: 'From invoices' },
+        { label: 'Collection Rate', value: 'Real DB' },
+        { label: 'Receipts Issued', value: 'Per verified pay' },
       ],
-      features: ['Student Directory & Attendance Tracking', 'AI-Assisted Report Card Remarks', 'Class Timetables & Staff Allocations', 'Automated Term Fee Invoicing & Receipts'],
-      ctaHref: '/school',
+      features: ['Invoice Lines & Due Dates', 'Idempotent Pay Verify', 'Arrears & Statements', 'Audited Ledger'],
+      ctaHref: '/invoices',
       badgeColor: 'purple',
       accentColor: 'border-purple-500/40 bg-purple-500/10 text-purple-600',
     },
-    greenhub: {
-      name: 'Codenza GreenHub',
-      tagline: 'ESG Audits, Carbon Footprint & Sustainability',
-      description: 'Comprehensive carbon accounting and ESG governance suite measuring Scope 1/2/3 emissions and tracking net-zero initiatives.',
+    nova: {
+      name: 'Nestora Nova',
+      tagline: 'Intelligence over Real Data',
+      description: 'Authorized tool outputs over tenant-scoped facts, never fabricating, with confirmation flow for mutations.',
       metrics: [
-        { label: 'CO2e Reductions Verified', value: '180 Tonnes' },
-        { label: 'Renewable Power Share', value: '48.5%' },
-        { label: 'Audit Compliance Score', value: 'AA Strong' },
+        { label: 'Tools Authorized', value: '8 tools' },
+        { label: 'Cross-tenant Blocked', value: 'Always' },
+        { label: 'MOCK Labeled', value: 'If no key' },
       ],
-      features: ['Scope 1, 2, 3 Carbon Emissions Logging', 'AI Decarbonization Roadmap Recommendations', 'Automated GHG Protocol Audit Assurance', 'Renewable Energy Capital Project Tracker'],
-      ctaHref: '/greenhub',
+      features: ['Context Builder + Authorization Filter', 'Tool Registry (property/tenant/rent)', 'Provider Abstraction (MOCK/OpenAI)', 'Audit + Usage Records'],
+      ctaHref: '/nova',
       badgeColor: 'emerald',
       accentColor: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600',
     },
@@ -102,14 +104,14 @@ export default function MarketingPage() {
       <header className="sticky top-0 z-40 h-20 w-full border-b border-brand-charcoal-800 bg-brand-charcoal-950/80 backdrop-blur-xl px-6 lg:px-12 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-blue-600 via-brand-blue-500 to-indigo-600 text-white flex items-center justify-center font-heading font-black text-lg shadow-glow-blue">
-            C
+            N
           </div>
           <div>
             <span className="font-heading font-extrabold text-lg tracking-wider text-white">
               {BRAND.name}
             </span>
             <span className="block text-[10px] uppercase font-bold tracking-widest text-brand-blue-400 -mt-1">
-              CORE PLATFORM
+              PROPERTY OPS
             </span>
           </div>
         </div>
@@ -167,14 +169,11 @@ export default function MarketingPage() {
 
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-blue-500/30 bg-brand-blue-950/40 text-brand-blue-400 text-xs font-semibold mb-6 animate-pulse-subtle">
           <Sparkles className="w-4 h-4" />
-          <span>Next-Generation Multi-Tenant SaaS Architecture</span>
+          <span>Multi-Tenant Property Operations Platform</span>
         </div>
 
         <h1 className="font-heading font-extrabold text-4xl sm:text-6xl lg:text-7xl max-w-5xl tracking-tight leading-[1.1] text-white">
-          {BRAND.tagline.split('One Line')[0]}
-          <span className="bg-gradient-to-r from-brand-blue-400 via-indigo-300 to-brand-emerald-400 bg-clip-text text-transparent">
-            One Line of Code at a Time.
-          </span>
+          {BRAND.tagline}
         </h1>
 
         <p className="text-sm sm:text-lg text-brand-charcoal-300 max-w-3xl mt-6 leading-relaxed">
@@ -233,23 +232,23 @@ export default function MarketingPage() {
       <section id="products" className="py-20 px-6 lg:px-12 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <p className="text-xs font-bold uppercase tracking-widest text-brand-blue-400 mb-2">
-            One Unified Architecture • Four Domain Engines
+            Property Operations, Intelligently Connected
           </p>
           <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
-            Explore the Codenza Product Suite
+            Explore Nestora Operations
           </h2>
           <p className="text-xs sm:text-sm text-brand-charcoal-400 mt-2">
-            All four products share our atomic design system while serving specific enterprise industries.
+            Tenant-isolated workflows for properties, leases, maintenance, finance and intelligence — no fake metrics.
           </p>
         </div>
 
         {/* Product Hub Tabs */}
         <div className="flex items-center justify-center gap-2 p-1.5 rounded-2xl bg-brand-charcoal-900 border border-brand-charcoal-800 max-w-2xl mx-auto mb-10 overflow-x-auto">
           {[
-            { id: 'clienthub', name: 'ClientHub', icon: Users },
-            { id: 'real-estate', name: 'Real Estate', icon: Building2 },
-            { id: 'school', name: 'School', icon: GraduationCap },
-            { id: 'greenhub', name: 'GreenHub', icon: Leaf },
+            { id: 'properties', name: 'Properties', icon: Building2 },
+            { id: 'maintenance', name: 'Maintenance', icon: Wrench },
+            { id: 'invoices', name: 'Finance', icon: FileText },
+            { id: 'nova', name: 'Nova', icon: Sparkles },
           ].map((tab) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.id;
@@ -377,13 +376,13 @@ export default function MarketingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-brand-blue-600 text-white flex items-center justify-center font-heading font-black text-sm">
-              C
+              N
             </div>
-            <span className="font-heading font-bold text-sm text-white">{BRAND.name} CORE</span>
+            <span className="font-heading font-bold text-sm text-white">{BRAND.name}</span>
           </div>
 
           <p className="text-xs text-brand-charcoal-500 text-center">
-            &copy; 2026 CODENZA. All rights reserved. &quot;{BRAND.motto}&quot;
+            &copy; 2026 NESTORA. All rights reserved. &quot;{BRAND.motto}&quot;
           </p>
 
           <div className="flex items-center gap-6 text-xs text-brand-charcoal-400">

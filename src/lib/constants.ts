@@ -1,20 +1,21 @@
 /**
- * Codenza Core - Brand, Product & Platform Constants
+ * Nestora — Property Operations Platform (standalone, not Codenza Core)
+ * Multi-tenant: Organization -> Property -> Unit -> Lease -> Invoice -> Maintenance -> Communication -> Nova
  */
 
 import { PlatformPlan } from '@/types/billing';
 import { MemberRole } from '@/types/organization';
 
 export const BRAND = {
-  name: 'CODENZA',
-  coreName: 'CODENZA CORE',
-  tagline: 'Building the Future, One Line of Code at a Time.',
+  name: 'NESTORA',
+  coreName: 'NESTORA',
+  tagline: 'Run your property business from one intelligent system.',
   mission:
-    'To empower businesses with innovative, secure, and scalable web solutions that solve real-world problems and create lasting digital value.',
+    'To give real estate companies, landlords, agents, tenants and service providers one secure operational system for managing the complete property relationship.',
   vision:
-    'To become a globally recognised technology company known for building exceptional digital products that shape the future of businesses and communities.',
+    'Property operations, intelligently connected — trusted with people, properties, money, documents, communication and history.',
   brandPromise:
-    'We deliver secure, scalable, and high-performance web solutions that help businesses grow in the digital world.',
+    'Secure, tenant-isolated property operations — properties, leases, maintenance, finance and communication in one place.',
   motto: 'Code with Purpose. Build with Excellence.',
   colors: {
     royalBlue: '#2563EB',
@@ -29,7 +30,7 @@ export const BRAND = {
 } as const;
 
 export interface ProductConfig {
-  id: 'clienthub' | 'real-estate' | 'school' | 'greenhub';
+  id: 'properties' | 'people' | 'leases' | 'maintenance' | 'invoices' | 'messages' | 'nova';
   name: string;
   shortName: string;
   tagline: string;
@@ -40,54 +41,84 @@ export interface ProductConfig {
   iconName: string;
 }
 
+// Nestora property-operations modules (not Codenza Core hubs). Legacy Codenza PRODUCTS kept as deprecated alias.
 export const PRODUCTS: Record<string, ProductConfig> = {
-  clienthub: {
-    id: 'clienthub',
-    name: 'Codenza ClientHub',
-    shortName: 'ClientHub',
-    tagline: 'Client Operations, Invoicing & CRM',
-    description:
-      'Empower your client relationships with frictionless project workflows, automated customer invoices, and real-time communication.',
+  properties: {
+    id: 'properties',
+    name: 'Nestora Properties',
+    shortName: 'Properties',
+    tagline: 'Portfolio, Buildings & Units',
+    description: 'Manage properties, buildings and units with tenant-isolated ownership and occupancy.',
     badgeColor: 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 border-blue-200 dark:border-blue-800',
     accentHex: '#2563EB',
-    href: '/clienthub',
-    iconName: 'Users',
-  },
-  'real-estate': {
-    id: 'real-estate',
-    name: 'Codenza Real Estate',
-    shortName: 'Real Estate',
-    tagline: 'Property Listings, Lead CRM & Escrow Deals',
-    description:
-      'Streamline modern property brokerage, virtual tours, automated lead qualification, and closing pipelines.',
-    badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-    accentHex: '#D97706',
-    href: '/real-estate',
+    href: '/properties',
     iconName: 'Building2',
   },
-  school: {
-    id: 'school',
-    name: 'Codenza School',
-    shortName: 'School',
-    tagline: 'Student Information, Classes & Fee Collection',
-    description:
-      'Manage school enrollments, class timetables, AI-assisted academic report cards, and automated tuition payment tracking.',
-    badgeColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-    accentHex: '#7C3AED',
-    href: '/school',
-    iconName: 'GraduationCap',
+  leases: {
+    id: 'leases',
+    name: 'Nestora Leases',
+    shortName: 'Leases',
+    tagline: 'Tenancy & Lease Lifecycle',
+    description: 'Link tenants, landlords and units with audited lease terms and expirations.',
+    badgeColor: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
+    accentHex: '#4F46E5',
+    href: '/leases',
+    iconName: 'FileText',
   },
-  greenhub: {
-    id: 'greenhub',
-    name: 'Codenza GreenHub',
-    shortName: 'GreenHub',
-    tagline: 'ESG Audits, Carbon Footprint & Sustainability',
-    description:
-      'Measure Scope 1/2/3 carbon emissions, conduct automated ESG compliance audits, and drive enterprise decarbonization.',
+  maintenance: {
+    id: 'maintenance',
+    name: 'Nestora Maintenance',
+    shortName: 'Maintenance',
+    tagline: 'REPORTED → CLOSED Lifecycle',
+    description: 'Tenant reporting, triage, assignment, evidence and audited status transitions.',
+    badgeColor: 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+    accentHex: '#D97706',
+    href: '/maintenance',
+    iconName: 'Wrench',
+  },
+  invoices: {
+    id: 'invoices',
+    name: 'Nestora Finance',
+    shortName: 'Finance',
+    tagline: 'Invoices, Payments & Receipts',
+    description: 'Rent schedules, arrears, landlord statements and idempotent payment verification.',
     badgeColor: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
     accentHex: '#059669',
-    href: '/greenhub',
-    iconName: 'Leaf',
+    href: '/invoices',
+    iconName: 'CreditCard',
+  },
+  messages: {
+    id: 'messages',
+    name: 'Nestora Messages',
+    shortName: 'Messages',
+    tagline: 'Authorized Conversations',
+    description: 'Tenant-isolated conversations; system of record stays Nestora, WhatsApp is dispatch.',
+    badgeColor: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/80 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
+    accentHex: '#0891B2',
+    href: '/messages',
+    iconName: 'MessageSquare',
+  },
+  nova: {
+    id: 'nova',
+    name: 'Nestora Nova',
+    shortName: 'Nova',
+    tagline: 'Intelligence over Real Data',
+    description: 'Authorized tools over tenant-scoped facts, never fabricating, with confirmation flow.',
+    badgeColor: 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+    accentHex: '#7C3AED',
+    href: '/nova',
+    iconName: 'Sparkles',
+  },
+  people: {
+    id: 'people',
+    name: 'Nestora People',
+    shortName: 'People',
+    tagline: 'Landlords, Tenants & Agents',
+    description: 'Tenant-scoped people directory for tenancy relationships.',
+    badgeColor: 'bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+    accentHex: '#64748B',
+    href: '/people',
+    iconName: 'Users',
   },
 };
 
