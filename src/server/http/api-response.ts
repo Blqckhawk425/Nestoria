@@ -14,7 +14,10 @@ export function failure(error: unknown, correlationId?: string) {
     ? error
     : new AppError('INTERNAL_ERROR', 500, 'An unexpected error occurred.');
 
-  if (appError.status >= 500) console.error({ correlationId, error: error instanceof Error ? error.message : error });
+  if (appError.status >= 500) {
+    // Structured server log — never leak stack to client
+    console.error(JSON.stringify({ level: 'error', correlationId, code: appError.code, message: appError.message, status: appError.status, timestamp: new Date().toISOString() }));
+  }
 
   return NextResponse.json({
     success: false,
