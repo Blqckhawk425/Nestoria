@@ -1,15 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { updateSession } from '@/lib/supabase/middleware';
 
 /**
- * Phase 1+9 - Security headers + correlation ID + Supabase session refresh
- * No route auth logic here - validated via getAuthenticatedUserId() / Supabase.
+ * Security headers + correlation ID.
+ * No auth logic here — validated via getAuthenticatedUserId() per-route.
  */
 export async function middleware(request: NextRequest) {
   const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
-  // Supabase session refresh (if configured)
-  const supabaseResponse = process.env.NEXT_PUBLIC_SUPABASE_URL ? await updateSession(request) : NextResponse.next({ request });
-  const response = supabaseResponse;
+  const response = NextResponse.next({ request });
   response.headers.set('x-correlation-id', correlationId);
   response.headers.set('x-content-type-options', 'nosniff');
   response.headers.set('x-frame-options', 'DENY');
