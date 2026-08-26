@@ -22,9 +22,18 @@ export function getEnvironment(): Environment {
       APP_URL: 'http://localhost:3000',
     } as Environment;
   }
-  return environmentSchema.parse({
+  const parsed = environmentSchema.parse({
     DATABASE_URL: process.env.DATABASE_URL,
     AUTH_SECRET: process.env.AUTH_SECRET,
     APP_URL: process.env.APP_URL,
   });
+  // Reject insecure placeholders in production — fail safe, never log value
+  if (process.env.NODE_ENV === 'production') {
+    const insecure = ['replace-with', 'changeme', 'secret', 'password', 'dummy-32'];
+    const lower = parsed.AUTH_SECRET.toLowerCase();
+    if (insecure.some((p) => lower.includes(p))) {
+      throw new Error('AUTH_SECRET is insecure placeholder — generate 32+ random bytes per docs/security/secrets-management.md');
+    }
+  }
+  return parsed;
 }
