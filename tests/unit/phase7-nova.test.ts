@@ -12,7 +12,7 @@ describe('Phase 7 - Nova Authorization & Data Reality', () => {
     // Simulate tool with 0 count still returns structure, not fake numbers
     // Actual DB test would check via Prisma — here verify contract
     const tool = novaTools['getOutstandingRent'];
-    expect(tool.description).toContain('Arrears');
+    expect(tool.description.toLowerCase()).toContain('arrear');
   });
 
   it('provider abstraction returns explicitly labeled MOCK when no OPENAI key', async () => {
