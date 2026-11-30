@@ -1,178 +1,71 @@
-# NESTORA
+# Our Eden
 
-**Property Operations Platform** — Multi-tenant SaaS for real estate companies, landlords, tenants, agents, and service providers.
+**A home for every family.** Rooted in faith. Growing in love. Built for generations.
 
----
+Our Eden is a private, faith-centred, multi-tenant family platform. Each family gets its own sealed workspace for
+family-only chat, a shared calendar and weekend planning, tasks, goals and vision, prayer, Scripture, and (optionally)
+Eden, an AI companion that only ever sees what you allow.
 
-## Tech Stack
+| Layer | Choice |
+|---|---|
+| App | Next.js 14 (App Router, Server Actions), React 18, TypeScript |
+| UI | Tailwind CSS with the *Royal Heritage* token system (light + dark), Cormorant Garamond + DM Sans (self-hosted) |
+| Backend | Supabase: Postgres with Row-Level Security, Auth, private Storage, Realtime |
+| AI | Provider abstraction, with Google Gemini as the first adapter (server-side only, opt-in) |
+| Tests | Vitest: unit tests + RLS/tenant-isolation tests against real PostgreSQL |
 
-| Layer | Technology |
-|-------|-----------|
-| Framework | Next.js 14 (App Router) |
-| Language | TypeScript |
-| UI | React 18, Tailwind CSS 3 |
-| Database | PostgreSQL (Neon) |
-| ORM | Prisma 6.7 |
-| Auth | Prisma Sessions, argon2id, jose HS256 |
-| Session | `httpOnly` `__Host-nestora_session` |
-| AI | NOVA (OpenAI-backed, optional) |
-| Email | Resend (optional, MOCK fallback) |
-| Payments | Paystack (optional, MOCK fallback) |
-| Storage | Supabase Storage / Cloudinary (optional) |
-| Testing | Vitest 4 |
-
-## Features
-
-- **Multi-tenant** — Organization-level isolation, every query scoped by `organizationId`
-- **12 Role RBAC** — OWNER, ADMIN, MANAGER, LANDLORD, AGENT, TENANT, ACCOUNTANT, MAINTENANCE, VIEWER, and more
-- **Properties** — Buildings, units, occupancy tracking
-- **People** — Tenants, landlords, agents, staff
-- **Leases** — Lease lifecycle management
-- **Maintenance** — REPORTED → TRIAGED → ASSIGNED → IN_PROGRESS → COMPLETED → CLOSED
-- **Invoices & Payments** — Create, track, verify, receipt
-- **Messages** — In-app conversations with participants
-- **NOVA** — AI assistant grounded in your organization data
-- **Audit logging** — Every mutation logged with actor, resource, correlation ID
-- **Security headers** — CSP, HSTS, X-Frame-Options, X-Content-Type-Options
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- PostgreSQL database (Neon, Supabase, or local)
-
-### Install
+## Getting started
 
 ```bash
-git clone https://github.com/Blqckhawk425/NESTORA.git
-cd NESTORA
-npm install
+npm install                     # .npmrc sets legacy-peer-deps (npm 10 arborist bug with vitest peers)
+cp .env.example .env.local      # fill in your Supabase project values
 ```
 
-### Environment
-
-Copy the example env and fill in your values:
+Apply the database migrations to your Supabase project (in order):
 
 ```bash
-cp .env.example .env
+supabase link --project-ref <ref>
+supabase db push                # applies supabase/migrations/*.sql
 ```
 
-Required variables:
-
-```
-DATABASE_URL="postgresql://..."
-DIRECT_URL="postgresql://..."
-AUTH_SECRET="generate-a-32-byte-random-secret"
-APP_URL="http://localhost:3000"
-```
-
-Optional (MOCK fallback if empty):
-
-```
-NEXT_PUBLIC_SUPABASE_URL=""
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=""
-SUPABASE_SERVICE_ROLE_KEY=""
-SUPABASE_DB_URL=""
-PAYSTACK_SECRET_KEY=""
-RESEND_API_KEY=""
-OPENAI_API_KEY=""
-CLOUDINARY_URL=""
-```
-
-### Database
+In the Supabase dashboard: enable email confirmations, set the Site URL / redirect URLs to `APP_URL` +
+`/auth/callback`, and enable MFA (TOTP) under Auth settings.
 
 ```bash
-npx prisma generate
-npx prisma migrate deploy
+npm run dev                     # http://localhost:3000
 ```
-
-### Run
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start dev server |
-| `npm run build` | Prisma generate + Next.js build |
-| `npm start` | Start production server |
-| `npm test` | Run Vitest tests |
-| `npm run typecheck` | TypeScript type check |
-| `npx prisma validate` | Validate Prisma schema |
-| `npx prisma migrate status` | Check migration status |
-| `node scripts/verify-neon-isolation.cjs` | Live tenant isolation test |
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests **and** database security tests |
+| `npm run test:db` | Starts a throwaway PostgreSQL, applies all migrations, runs RLS/tenant-isolation tests |
+| `npm run typecheck` | TypeScript |
+| `npm run build` | Production build |
 
-## Project Structure
+The DB tests need PostgreSQL binaries (`initdb`, `pg_ctl`) on the machine, or `TEST_DATABASE_URL` pointing to an empty
+database. They are skipped (not failed) if neither is available.
+
+## Project layout
 
 ```
-NESTORA/
-├── prisma/
-│   ├── schema.prisma          # All domain models
-│   └── migrations/            # Forward-only migrations
-├── src/
-│   ├── app/                   # Next.js App Router pages
-│   │   ├── (app)/             # Authenticated dashboard
-│   │   ├── api/v1/            # API routes
-│   │   └── page.tsx           # Landing page
-│   ├── components/            # React components
-│   ├── context/               # React context providers
-│   ├── lib/                   # Utilities, Supabase clients, constants
-│   ├── server/                # Server-side logic
-│   │   ├── auth/              # Authentication (argon2id + jose)
-│   │   ├── authorization/     # RBAC + organization access
-│   │   ├── config/            # Environment validation
-│   │   ├── http/              # Tenant context resolution
-│   │   └── security/          # Session management
-│   └── types/                 # TypeScript types
-├── tests/                     # Vitest unit + security tests
-├── scripts/                   # DB verification scripts
-├── docs/                      # Architecture, security, pilot docs
-└── middleware.ts               # Security headers + Supabase refresh
+supabase/migrations/      Schema, RLS policies, audited RPCs, storage policies (source of truth for security)
+supabase/tests/           Supabase platform shim used only by the test harness
+src/middleware.ts         CSP nonce, security headers, session refresh, route gating
+src/app/                  Pages: landing, auth, onboarding, invite, and the (app) family home
+src/server/               Session/family context, AI policy + Gemini adapter, storage, rate limiting
+src/lib/                  Design-agnostic helpers: roles, validation, dates, recurrence, Bible registry
+tests/unit/               Pure logic tests
+tests/db/                 Tenant isolation, permissions, child safety, prayer privacy, storage tests
+docs/                     Assessment, architecture, security & privacy, roadmap
 ```
 
-## Security
+## Documentation
 
-- Passwords hashed with **argon2id**
-- Sessions stored in **Prisma DB** (authoritative), httpOnly secure cookies
-- **12-role RBAC** enforced server-side, never trusted from the browser
-- **Tenant isolation** — every query scoped to authenticated organization
-- **IDOR protection** — cross-tenant access returns 403/404
-- **CSRF protection** — SameSite=Lax cookies
-- **Security headers** — CSP, HSTS, X-Frame-Options, referrer-policy
-- **Audit logging** — every mutation recorded with correlation ID
-- **Rate limiting** — per-route, in-memory (single instance)
+- [docs/ASSESSMENT.md](docs/ASSESSMENT.md): the initial codebase assessment and decisions
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): system design, data model, request flow
+- [docs/SECURITY_AND_PRIVACY.md](docs/SECURITY_AND_PRIVACY.md): threat model, guarantees, **honest limitations**
+- [docs/ROADMAP.md](docs/ROADMAP.md): phase status and what comes next
 
-## Testing
-
-```bash
-npm test                    # Run all 70 tests
-npx vitest run --reporter=verbose   # Detailed output
-```
-
-Test suites:
-- `tests/unit/` — Domain logic (RBAC, tenant, finance, maintenance, communication, NOVA)
-- `tests/security/` — Regression tests (IDOR, RBAC bypass, file/session attacks)
-
-## Pilot Status
-
-| Phase | Status |
-|-------|--------|
-| Phase 0 — Architecture Audit | COMPLETE |
-| Phase 1 — Foundation/Separation | COMPLETE |
-| Phase 2 — Production Security | COMPLETE |
-| Phase 3 — Staging Preparation | COMPLETE |
-| Phase 4 — 20-User Pilot | IN PROGRESS |
-
-## License
-
-Private — Codenza Technologies.
-
----
-
-**CODE WITH PURPOSE. BUILD WITH EXCELLENCE.**
+The previous "Nestora" property-management blueprint is archived in `docs/legacy/`.

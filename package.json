@@ -1,53 +1,41 @@
 {
-    "name": "nestora",
-    "version": "1.0.0",
-    "private": true,
-    "description": "Nestora - Property Operations Platform (Phase 1 Foundation)",
-    "scripts": {
-        "dev": "next dev",
-        "build": "prisma generate && next build",
-        "postinstall": "prisma generate",
-        "start": "next start",
-        "lint": "next lint",
-        "typecheck": "tsc --noEmit",
-        "db:generate": "prisma generate",
-        "db:validate": "prisma validate",
-        "db:migrate": "prisma migrate dev",
-        "db:deploy": "prisma migrate deploy",
-        "verify:neon": "node --env-file=.env scripts/verify-neon-core.cjs",
-        "test": "vitest run",
-        "test:watch": "vitest"
-    },
-    "dependencies": {
-        "@prisma/client": "^6.7.0",
-        "@supabase/ssr": "^0.12.5",
-        "@supabase/supabase-js": "^2.112.4",
-        "argon2": "^0.41.1",
-        "clsx": "^2.1.1",
-        "jose": "^5.10.0",
-        "lucide-react": "^0.475.0",
-        "next": "^14.2.24",
-        "prisma": "^6.7.0",
-        "react": "^18.3.1",
-        "react-dom": "^18.3.1",
-        "tailwind-merge": "^2.6.0",
-        "zod": "^3.25.76"
-    },
-    "devDependencies": {
-        "@types/node": "^20.17.19",
-        "@types/react": "^18.3.18",
-        "@types/react-dom": "^18.3.5",
-        "autoprefixer": "^10.4.20",
-        "postcss": "^8.5.2",
-        "tailwindcss": "^3.4.17",
-        "typescript": "^5.7.3",
-        "vitest": "^4.1.11"
-    },
-    "allowScripts": {
-        "argon2@0.41.1": true,
-        "esbuild@0.28.2": true,
-        "prisma@6.7.0": true,
-        "@prisma/client@6.7.0": true,
-        "@prisma/engines@6.7.0": true
-    }
+  "name": "our-eden",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Our Eden — a private, faith-centered home for every family.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:db": "vitest run tests/db",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.5",
+    "@supabase/supabase-js": "^2.112.4",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.475.0",
+    "next": "^14.2.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "server-only": "^0.0.1",
+    "tailwind-merge": "^2.6.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.19",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "autoprefixer": "^10.4.20",
+    "pg": "^8.13.1",
+    "postcss": "^8.5.2",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.11"
+  },
+  "engines": { "node": ">=18.18" }
 }

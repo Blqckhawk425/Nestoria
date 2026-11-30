@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+ * Royal Heritage tokens. Values are "R G B" so Tailwind can apply alpha.
+ * Contrast (WCAG 2.2): ink/bg 13.6:1, muted/bg 6.2:1, sage-ink/bg 5.4:1,
+ * primary-fg/primary 12.4:1. Gold & sage are decorative only (never body text).
+ * ------------------------------------------------------------------------- */
+:root {
+  --bg: 247 242 233;          /* Royal Ivory */
+  --surface: 255 255 255;
+  --sunken: 239 231 219;      /* Soft Cream */
+  --ink: 48 35 31;            /* Midnight Espresso */
+  --muted: 107 86 76;
+  --line: 229 222 210;        /* Soft Border */
+  --primary: 67 37 30;        /* Royal Mahogany */
+  --primary-hover: 104 67 52; /* Rich Cognac */
+  --primary-fg: 247 242 233;
+  --gold: 183 154 99;         /* Antique Gold */
+  --sage: 114 125 98;         /* Heritage Sage */
+  --sage-ink: 92 102 80;
+  --cognac: 104 67 52;
+  --rose: 198 163 154;        /* Muted Rose */
+  --danger: 158 59 46;
+  --danger-soft: 248 230 225;
+  --focus: 183 154 99;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: 28 21 18;
+    --surface: 42 31 27;
+    --sunken: 35 26 22;
+    --ink: 247 242 233;
+    --muted: 191 174 156;
+    --line: 74 58 51;
+    --primary: 216 198 160;    /* Champagne */
+    --primary-hover: 232 219 190;
+    --primary-fg: 28 21 18;
+    --gold: 183 154 99;
+    --sage: 163 174 146;
+    --sage-ink: 163 174 146;
+    --cognac: 216 198 160;
+    --rose: 198 163 154;
+    --danger: 233 161 147;
+    --danger-soft: 66 36 30;
+    --focus: 216 198 160;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: 28 21 18;
+  --surface: 42 31 27;
+  --sunken: 35 26 22;
+  --ink: 247 242 233;
+  --muted: 191 174 156;
+  --line: 74 58 51;
+  --primary: 216 198 160;
+  --primary-hover: 232 219 190;
+  --primary-fg: 28 21 18;
+  --gold: 183 154 99;
+  --sage: 163 174 146;
+  --sage-ink: 163 174 146;
+  --cognac: 216 198 160;
+  --rose: 198 163 154;
+  --danger: 233 161 147;
+  --danger-soft: 66 36 30;
+  --focus: 216 198 160;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-feature-settings: 'ss01';
+  }
+  h1, h2, h3 { @apply font-serif text-ink; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgb(var(--gold) / 0.35); }
+}
+
+@layer components {
+  .card { @apply rounded-card border border-line bg-surface shadow-card; }
+  .eyebrow { @apply text-xs font-medium uppercase tracking-[0.14em] text-sage-ink; }
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[15px] text-ink
+           placeholder:text-muted/70 transition focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30;
+  }
+  .rule-gold { background: linear-gradient(90deg, transparent, rgb(var(--gold) / 0.7), transparent); height: 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
