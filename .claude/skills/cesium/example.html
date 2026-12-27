@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>CesiumJS example (no account)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css">
+<style>html,body,#c{margin:0;height:100%}</style><div id="c"></div>
+<script>window.CESIUM_BASE_URL = "https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/";</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+<script type="module">
+// Bundled low-detail Earth: no Cesium ion token, nothing metered.
+const earth = Cesium.TileMapServiceImageryProvider.fromUrl(Cesium.buildModuleUrl("Assets/Textures/NaturalEarthII"));
+const viewer = new Cesium.Viewer("c", { baseLayer: Cesium.ImageryLayer.fromProviderAsync(earth), baseLayerPicker: false, geocoder: false, animation: false, timeline: false });
+viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(139.7, 35.7), point: { pixelSize: 14, color: Cesium.Color.ORANGE }, label: { text: "Tokyo", pixelOffset: new Cesium.Cartesian2(0, -24) } });
+viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(139.7, 25, 9e6) });
+const t = setInterval(() => { if (viewer.scene.globe.tilesLoaded) { clearInterval(t); window.ready = true; } }, 500);
+</script>

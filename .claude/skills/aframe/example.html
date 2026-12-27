@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>A-Frame example</title>
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.8.0/dist/aframe-v1.8.0.min.js"></script>
+<a-scene background="color: #dfe9f3" renderer="antialias: true; logarithmicDepthBuffer: true">
+  <a-box position="-1 0.5 -3" rotation="0 45 0" color="#4CC3D9" shadow animation="property: rotation; to: 0 405 0; loop: true; dur: 8000; easing: linear"></a-box>
+  <a-sphere position="0 1.25 -5" radius="1.25" color="#EF2D5E"></a-sphere>
+  <a-cylinder position="1 0.75 -3" radius="0.5" height="1.5" color="#FFC65D"></a-cylinder>
+  <a-plane position="0 0 -4" rotation="-90 0 0" width="8" height="8" color="#7BC8A4"></a-plane>
+  <a-entity camera look-controls wasd-controls position="0 1.6 0"></a-entity>
+</a-scene>
+<script>const s = document.querySelector("a-scene"); const ok = () => setTimeout(() => (window.ready = true), 500); s.hasLoaded ? ok() : s.addEventListener("loaded", ok);</script>

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Matter.js example</title><style>body{margin:0}</style><body>
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+<script>
+const { Engine, Render, Bodies, Composite } = Matter;
+const engine = Engine.create();
+const render = Render.create({ element: document.body, engine, options: { width: 600, height: 400, wireframes: false, background: "#f4f1ea" } });
+const boxes = Array.from({ length: 12 }, (_, i) => Bodies.rectangle(240 + (i % 4) * 42, 40 + Math.floor(i / 4) * 42, 40, 40, { restitution: 0.2 }));
+Composite.add(engine.world, [...boxes, Bodies.rectangle(300, 390, 600, 20, { isStatic: true })]);
+for (let i = 0; i < 300; i++) Engine.update(engine, 1000 / 60); // fixed steps: same result every run
+Render.world(render); window.lowest = Math.max(...boxes.map(b => b.position.y)); window.ready = true;
+</script>

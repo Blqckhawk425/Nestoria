@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Motion example</title>
+<style>body{margin:0;height:200vh;background:#10151f}.box{width:80px;height:80px;margin:20px;background:#ffb347;border-radius:12px}#bar{position:fixed;inset:0 0 auto;height:6px;background:#4fd1c5;transform-origin:0 0;transform:scaleX(0)}</style>
+<div id="bar"></div><div class="box"></div><div class="box"></div><div class="box"></div>
+<script type="module">
+import { animate, scroll, stagger } from "https://cdn.jsdelivr.net/npm/motion@15.0.3/+esm";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const run = animate(".box", { x: 300, rotate: 90 }, calm ? { duration: 0 } : { type: "spring", stiffness: 200, damping: 18, delay: stagger(0.1) });
+scroll(animate("#bar", { scaleX: [0, 1] }, { ease: "linear" }));
+await run; window.ready = true;
+</script>

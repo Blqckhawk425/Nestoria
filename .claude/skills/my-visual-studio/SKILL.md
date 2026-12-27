@@ -26,12 +26,23 @@ The map of the user's creative tools. Pick the tool here, then **load that skill
 | A new episode in a proven style | `style-sampling` | Yes |
 | A video or image post modelled on a social link | `popost` (paid credits) | Check its terms; rights to the original |
 | A deck to present live / a Figma design in a video / Remotion code moved over | `slideshow` / `figma` / `remotion-to-hyperframes` | Yes |
+| Final export, colour, loudness, trims, joining sound | `ffmpeg` | Yes |
+| Music or a sound from a description | `audiocraft` | **No**: models are non-commercial |
 | Sound effects that match a silent clip | `mmaudio` | **No**: model is non-commercial |
 | A rigged 3D person | `mpfb` | Yes |
 | Someone's real movement as 3D data | `freemocap` | Output yes; building it into a product needs a licence check |
 | Lights in a 3D scene | `gaffer`, or `blender-lighting-lookdev` for studio setups and turntables | Yes |
 | Anything else in Blender | `blender-core` first; it routes to the other `blender-*` skills | Yes |
-| Interactive 3D on a web page | `threejs` | Yes |
+| Interactive 3D on a web page | `threejs`; `drei` in React; `aframe` for simple scenes and VR | Yes |
+| Animated web pages | `motion`; `lenis` for smooth scrolling; `lottie` for After Effects files | Yes |
+| Generative art and patterns | `p5js` | Yes |
+| Shader effects: noise, water, light | `lygia` | **No**: needs a paid licence after a 30-day trial |
+| A real globe or city flyover / map data in 3D | `cesium` / `deckgl` | Yes; detailed maps need a provider account |
+| 2D physics | `matterjs` for page effects, `box2d` for games and big stacks | Yes |
+| Accurate physics: robots, mechanisms, cloth, cables | `mujoco-python` first, then `mujoco-spec-editing`, `mujoco-deformables`, `mujoco-rendering` | Yes |
+| A part to 3D print / a precise part for a workshop | `openscad` / `cadquery` | Yes |
+| Hand, body or face tracking from one camera | `mediapipe` | Yes |
+| To look at and test a finished page in a real browser | `browser-use` (local use is free) | Yes |
 
 `3d-character` is unfinished work for the Nova character: it has no instructions yet. Do not use or continue it unless the user asks for Nova.
 
@@ -44,6 +55,8 @@ The map of the user's creative tools. Pick the tool here, then **load that skill
 | 3D character on a website | character above → `blender-game-optimization` → `blender-export-pipelines` (GLB) → `threejs` |
 | Video with matched sound | `hyperframes` → `mmaudio`, or `media-use` when it is commercial |
 | My own version of a video I like | `rea-video` → `hyperframes`, or `popost` for the paid route |
+| Launch page with 3D | `threejs` or `drei` → `lenis` and `motion` → `browser-use` to check it |
+| Film finishing | `hyperframes` or `blender-rendering` → sound → `ffmpeg` |
 | 3D shot inside a promo | `blender-rendering` → `hyperframes` |
 
 Check each stage's output before starting the next; a bad mesh or a gap in the motion only gets costlier later.
@@ -55,6 +68,9 @@ Check each stage's output before starting the next; a bad mesh or a gap in the m
 | `hyperframes` family, `popost`, the `rea-video` command | Installed by the user's cloud environment. Missing elsewhere: `popost` and `hyperframes` must then be installed again |
 | Blender for `mpfb`, `gaffer` and `blender-*` | `mpfb/scripts/setup.sh`, about 1 GB |
 | `freemocap` | Its `scripts/setup.sh`, about 9 GB |
+| `audiocraft` | Its `scripts/setup.sh`, about 6 GB plus models |
+| `mujoco-*`, `cadquery`, `mediapipe`, `openscad`, `browser-use` | Short install commands at the top of each skill |
+| `motion`, `lottie`, `p5js`, `lenis`, `aframe`, `cesium`, `deckgl`, `drei`, `matterjs`, `box2d`, `lygia` | Nothing to set up: loaded per project from npm or a CDN |
 | `mmaudio` | Its `scripts/setup.sh`, about 13 GB |
 
 Install only what the job needs. The cloud machine has no graphics card: stills and short clips are fine, long or detailed 3D renders are slow. Blender there has no window, so camera tracking, add-on packaging and FreeMoCap's `.blend` export need the full program on a computer.
@@ -64,4 +80,5 @@ Install only what the job needs. The cloud machine has no graphics card: stills 
 1. Read the repository: what it is, its licence (code **and** model weights), downloads, tracking, uploads and costs.
 2. If it ships skills, copy them unmodified with their licence. If not, write one that covers when to use it, set-up, a tested example and its limits.
 3. Pin the version, run the example exactly as written and look at the output.
-4. Add a row to the tables above, then report what works, what was not tested and any licence limit.
+4. Look at the picture yourself. "Ready" with no errors can still be a blank page.
+5. Add a row to the tables above, then report what works, what was not tested and any licence limit.

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>deck.gl example (no map key)</title><style>body{margin:0;background:#0b1020}</style><body>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@10.0.0/dist.min.js"></script>
+<script>
+const data = Array.from({ length: 900 }, (_, i) => { const x = (i % 30) - 15, y = Math.floor(i / 30) - 15; return { p: [139.75 + x * 0.002, 35.68 + y * 0.002], h: 1500 * Math.exp(-(x * x + y * y) / 60) }; });
+new deck.Deck({
+  deviceProps: { type: "webgl" }, // v10 prefers WebGPU; keep WebGL2 for predictable output
+  initialViewState: { longitude: 139.75, latitude: 35.68, zoom: 12.3, pitch: 55, bearing: 20 }, controller: true,
+  layers: [new deck.ColumnLayer({ id: "towers", data, diskResolution: 4, radius: 80, extruded: true, getPosition: d => d.p, getElevation: d => d.h, getFillColor: d => [60 + d.h / 8, 120, 255 - d.h / 10] })],
+  onAfterRender: () => setTimeout(() => (window.ready = true), 500)
+});
+</script>

@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Box2D v3 example</title><pre id="o"></pre>
+<script type="module">
+import Box2DFactory from "https://cdn.jsdelivr.net/npm/box2d3-wasm@7.0.1/build/dist/es/compat/Box2D.compat.mjs";
+const b = await Box2DFactory();
+const wd = b.b2DefaultWorldDef(); wd.gravity.Set(0, -10); const world = b.b2CreateWorld(wd); wd.delete();
+function box(x, y, hw, hh, dynamic) { // sizes are half-widths, in metres
+  const bd = b.b2DefaultBodyDef(); if (dynamic) bd.type = b.b2BodyType.b2_dynamicBody; bd.position.Set(x, y);
+  const id = b.b2CreateBody(world, bd); bd.delete();
+  const sd = b.b2DefaultShapeDef(), poly = b.b2MakeBox(hw, hh); b.b2CreatePolygonShape(id, sd, poly); sd.delete(); poly.delete(); return id;
+}
+box(0, -1, 10, 1, false); const crate = box(0, 5, 0.5, 0.5, true);
+for (let i = 0; i < 180; i++) b.b2World_Step(world, 1 / 60, 4); // 4 sub-steps
+const p = b.b2Body_GetPosition(crate); window.y = p.y; o.textContent = "crate rests at y = " + p.y.toFixed(3); p.delete();
+b.b2DestroyWorld(world); window.ready = true;
+</script>
