@@ -11,4 +11,9 @@ if [ ! -f "$X/blender_manifest.toml" ]; then
   T=$(mktemp -d); git -C "$T" init -q; git -C "$T" fetch -q --depth 1 https://github.com/makehumancommunity/mpfb2.git "$REV"
   git -C "$T" checkout -q FETCH_HEAD; cp -r "$T/src/mpfb" "$X"; rm -rf "$T"
 fi
+mkdir -p "$HOME/.local/bin"; cp "$(dirname "$0")/blender_cli.py" "$D/blender_cli.py"
+if [ ! -e "$HOME/.local/bin/blender" ]; then   # used by the blender-* skills; never replaces another Blender
+  printf '#!/bin/sh\nexport BLENDER_USER_RESOURCES="%s/blender" BLENDER_SHIM="$0"\nexec "%s/venv/bin/python" "%s/blender_cli.py" "$@"\n' "$D" "$D" "$D" > "$HOME/.local/bin/blender"
+  chmod +x "$HOME/.local/bin/blender"
+fi
 echo "Blender + MPFB ready in $D"

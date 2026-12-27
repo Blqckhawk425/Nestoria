@@ -13,4 +13,9 @@ if [ ! -f "$X/__init__.py" ]; then
   T=$(mktemp -d); git -C "$T" init -q; git -C "$T" fetch -q --depth 1 https://github.com/gregzaal/Gaffer.git "$REV"
   git -C "$T" checkout -q FETCH_HEAD; rm -rf "$T/.git"; cp -r "$T" "$X"; rm -rf "$T"
 fi
+mkdir -p "$HOME/.local/bin"; cp "$(dirname "$0")/../../mpfb/scripts/blender_cli.py" "$D/blender_cli.py"
+if [ ! -e "$HOME/.local/bin/blender" ]; then   # used by the blender-* skills; never replaces another Blender
+  printf '#!/bin/sh\nexport BLENDER_USER_RESOURCES="%s/blender" BLENDER_SHIM="$0"\nexec "%s/venv/bin/python" "%s/blender_cli.py" "$@"\n' "$D" "$D" "$D" > "$HOME/.local/bin/blender"
+  chmod +x "$HOME/.local/bin/blender"
+fi
 echo "Blender + Gaffer ready in $D"
