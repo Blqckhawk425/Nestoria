@@ -25,6 +25,13 @@ The map of the user's creative tools. Pick the tool here, then **load that skill
 | An editable copy of a video | `reverse-any-video` | Only with rights to the original |
 | A new episode in a proven style | `style-sampling` | Yes |
 | A video or image post modelled on a social link | `popost` (paid credits) | Check its terms; rights to the original |
+| A quick explainer from a template | `explainer-video` | Yes |
+| A film in a striking art style | `lemo-opuscar`; `art-motion` for art history | Yes |
+| To compare animation looks | `animation-styles` | Yes, up to 3 people (Remotion) |
+| A cartoon reel: game look, stick figures, map, number graph | `game-cartoons` | Yes; no brand names or logos |
+| A stop-motion cartoon with drawn characters | `lemo-animi` | **No**, except small individual creators |
+| One unbroken camera move | `onetake` | **No** |
+| A video written in React | `remotion` | Yes, up to 3 people |
 | A deck to present live / a Figma design in a video / Remotion code moved over | `slideshow` / `figma` / `remotion-to-hyperframes` | Yes |
 | Final export, colour, loudness, trims, joining sound | `ffmpeg` | Yes |
 | Music or a sound from a description | `audiocraft` | **No**: models are non-commercial |
@@ -33,8 +40,16 @@ The map of the user's creative tools. Pick the tool here, then **load that skill
 | Someone's real movement as 3D data | `freemocap` | Output yes; building it into a product needs a licence check |
 | Lights in a 3D scene | `gaffer`, or `blender-lighting-lookdev` for studio setups and turntables | Yes |
 | Anything else in Blender | `blender-core` first; it routes to the other `blender-*` skills | Yes |
+| Claude working in the Blender window on their computer | `blender-live` | Yes |
+| Movement from one video on to a Mixamo character | `mixamo-mocap` (needs a graphics card) | **Not until its model licences are checked** |
+| A picture painted in code, no AI image generator | `claude-drawing` | Yes |
+| Animated ink line drawings | `line-art` | Yes |
+| A drawing that blinks and talks | `live2d-forge` (paid Gemini key, hard set-up) | Yes, with rights to the art |
+| AI images and video on their own graphics card | `comfyui` | Depends on each model |
+| Pixel-art effects | `pixelfx` | Yes |
 | Interactive 3D on a web page | `threejs`; `drei` in React; `aframe` for simple scenes and VR | Yes |
-| Animated web pages | `motion`; `lenis` for smooth scrolling; `lottie` for After Effects files | Yes |
+| An animation seen elsewhere, rebuilt in their code | `reanimate` | Only with their own words, pictures and brand |
+| Animated web pages | `motion`; `gsap` for timelines and scroll scenes; `lenis` for smooth scrolling; `lottie` for After Effects files | Yes |
 | Generative art and patterns | `p5js` | Yes |
 | Shader effects: noise, water, light | `lygia` | **No**: needs a paid licence after a 30-day trial |
 | A real globe or city flyover / map data in 3D | `cesium` / `deckgl` | Yes; detailed maps need a provider account |
@@ -57,6 +72,7 @@ The map of the user's creative tools. Pick the tool here, then **load that skill
 | My own version of a video I like | `rea-video` → `hyperframes`, or `popost` for the paid route |
 | Launch page with 3D | `threejs` or `drei` → `lenis` and `motion` → `browser-use` to check it |
 | Film finishing | `hyperframes` or `blender-rendering` → sound → `ffmpeg` |
+| Idea to cartoon | `claude-drawing` or `line-art` (look) → `mpfb` or `blender-core` (3D, if needed) → `pixelfx` or `blender-simulation` (effects) → `game-cartoons`, `lemo-opuscar` or `hyperframes` (film) → `ffmpeg` |
 | 3D shot inside a promo | `blender-rendering` → `hyperframes` |
 
 Check each stage's output before starting the next; a bad mesh or a gap in the motion only gets costlier later.
@@ -71,6 +87,8 @@ Check each stage's output before starting the next; a bad mesh or a gap in the m
 | `audiocraft` | Its `scripts/setup.sh`, about 6 GB plus models |
 | `mujoco-*`, `cadquery`, `mediapipe`, `openscad`, `browser-use` | Short install commands at the top of each skill |
 | `motion`, `lottie`, `p5js`, `lenis`, `aframe`, `cesium`, `deckgl`, `drei`, `matterjs`, `box2d`, `lygia` | Nothing to set up: loaded per project from npm or a CDN |
+| `lemo-animi`, `lemo-opuscar`, `explainer-video`, `animation-styles`, `game-cartoons`, `art-motion`, `claude-drawing`, `line-art`, `live2d-forge`, `mixamo-mocap`, `pixelfx`, `comfyui`, `gsap`, `onetake`, `reanimate`, `remotion` | `scripts/get-tool.sh <name>` in this skill downloads the checked version to `~/.local/share/studio-tools`. Browser or font trouble: `references/cloud-fixes.md` |
+| `blender-live` | On the user's own computer only |
 | `mmaudio` | Its `scripts/setup.sh`, about 13 GB |
 
 Install only what the job needs. The cloud machine has no graphics card: stills and short clips are fine, long or detailed 3D renders are slow. Blender there has no window, so camera tracking, add-on packaging and FreeMoCap's `.blend` export need the full program on a computer.
@@ -78,7 +96,7 @@ Install only what the job needs. The cloud machine has no graphics card: stills 
 ## Adding a new tool
 
 1. Read the repository: what it is, its licence (code **and** model weights), downloads, tracking, uploads and costs.
-2. If it ships skills, copy them unmodified with their licence. If not, write one that covers when to use it, set-up, a tested example and its limits.
+2. If it ships skills, copy them unmodified with their licence. If its licence forbids that or it is large, add it to `scripts/get-tool.sh` instead. If it has none, write one that covers when to use it, set-up, a tested example and its limits.
 3. Pin the version, run the example exactly as written and look at the output.
 4. Look at the picture yourself. "Ready" with no errors can still be a blank page.
 5. Add a row to the tables above, then report what works, what was not tested and any licence limit.
